@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>InCred Customer Service – Prototype</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:#e9e9e6;color:#17171a}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.ribbon{position:fixed;top:0;left:0;right:0;height:28px;background:#2b2b30;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;gap:12px;z-index:20}
+.ribbon button{background:none;border:0;color:#fff;text-decoration:underline;font-size:12px}
+.phone{position:relative;width:420px;height:min(860px,calc(100vh - 56px));margin:42px auto 0;background:#f2f2f0;border:12px solid #1c1b1f;border-radius:48px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px #0003}
+.status{height:42px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:12px;font-weight:600;color:#555;background:#f2f2f0;position:relative}
+.island{position:absolute;left:50%;top:6px;width:120px;height:24px;margin-left:-60px;background:#1c1b1f;border-radius:14px}
+#screen{flex:1;overflow-y:auto}
+@media(max-width:520px){.phone{width:100%;height:calc(100dvh - 28px);margin:28px 0 0;border:0;border-radius:0}.status{display:none}}
+header{background:#fff;padding:24px 26px 18px;border-bottom:3px solid #dc2b23}
+.logo{font-size:27px;font-weight:800;color:#dc2b23}.logo span{font-weight:400;color:#17171a;font-size:23px}
+.sub{font-family:Georgia,serif;color:#666;letter-spacing:.5px;margin-top:2px}
+.card{background:#fff;border-radius:16px;margin:18px 0;padding:26px 24px;box-shadow:0 2px 10px #0000000d}
+.intro{color:#666;line-height:1.6;font-size:14.5px}
+h3{font-size:15px;margin:26px 0 16px;text-transform:uppercase}h3::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#dc2b23;margin-right:9px}
+label{display:block;font-size:13.5px;font-weight:600;color:#555;margin:0 0 7px}
+.req{color:#dc2b23}
+.f{margin-bottom:16px;min-width:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+input,select,textarea{width:100%;background:#f4f4f2;border:1px solid #ddd;border-radius:10px;padding:13px 14px;font-family:Georgia,serif;font-size:15px}
+textarea{min-height:100px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#dc2b23;background:#fff}
+.pills{display:flex;flex-wrap:wrap;gap:10px}
+.pill{background:#fff;border:1px solid #ddd;border-radius:30px;padding:10px 19px;font-size:14px;font-weight:600;color:#555}
+.pill.on{background:#dc2b23;border-color:#dc2b23;color:#fff}
+.err{display:none;color:#dc2b23;font-size:12px;margin-top:5px}
+.bad .err{display:block}.bad input,.bad select,.bad textarea,.bad .pill{border-color:#dc2b23}
+.btn{width:100%;background:#dc2b23;border:0;border-radius:12px;color:#fff;font-weight:700;font-size:16px;padding:15px;margin-top:6px}
+.btn:disabled{opacity:.5;cursor:default}
+.foot{text-align:center;color:#777;font-size:12.5px;padding:8px 16px 28px}
+.center{text-align:center}
+.otp{display:flex;gap:9px;justify-content:center;margin:24px 0 8px}
+.otp input{width:44px;height:52px;text-align:center;font-size:21px;padding:0}
+.resend{background:none;border:0;color:#dc2b23;font-weight:700;margin-top:18px}
+.spin{display:inline-block}.spin.go{animation:spin .8s linear}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:absolute;left:12px;right:12px;top:46px;background:#fffffff7;border-radius:18px;padding:12px 16px;box-shadow:0 8px 28px #0004;font-size:13.5px;line-height:1.45;z-index:10;animation:drop .35s}
+.toast small{display:flex;justify-content:space-between;color:#777;margin-bottom:3px}
+@keyframes drop{from{transform:translateY(-130%)}}
+.msgs{min-height:100%;background:#fff;display:flex;flex-direction:column}
+.mhead{text-align:center;padding:10px;background:#f6f6f6;border-bottom:1px solid #ddd;font-size:13px}
+.avatar{width:46px;height:46px;border-radius:50%;background:#a5a8b0;color:#fff;display:grid;place-items:center;margin:0 auto 5px;font-size:20px}
+.day{text-align:center;color:#8a8a8e;font-size:11.5px;margin:16px}
+.bubble{background:#e9e9eb;border-radius:18px;padding:12px 15px;margin:0 56px 9px 12px;font-size:14.5px;line-height:1.5}
+.bubble a{color:#0b66d6;word-break:break-all}
+.dots{display:flex;justify-content:center;gap:8px;margin-bottom:24px}.dots i{width:9px;height:9px;border-radius:50%;background:#ddd}.dots i.on{background:#dc2b23}
+.stars{display:flex;justify-content:center;gap:8px;margin:18px 0 26px}
+.stars button{background:none;border:0;font-size:42px;color:#e0e0dc;line-height:1}.stars button.on{color:#f5a623}
+.rv{background:#f5f3fa;padding:20px 16px 26px;min-height:100%}
+.biz{display:flex;gap:12px;align-items:center}
+.badge{width:52px;height:52px;flex:none;border-radius:50%;background:#fff;display:grid;place-items:center;color:#dc2b23;font-weight:800;font-size:14px;box-shadow:0 1px 5px #0002}
+.biz b{font-size:16px}.biz div div{font-size:13px;color:#666}
+.lead{margin:18px 0;font-size:14.5px;color:#444}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:#fff;border:1px solid #cfc3ee;color:#5b3fb0;border-radius:20px;padding:7px 13px;font-size:13px}
+.chip.on{background:#5b3fb0;border-color:#5b3fb0;color:#fff}
+.box{background:#fff;border-radius:14px;padding:16px;margin-top:20px}
+.boxhead{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.ai{color:#5b3fb0;background:#f0ebfc;border-radius:12px;padding:2px 10px;font-size:12px}
+.note{background:#f0ebfc;border:1px solid #d9ccf6;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#5b3fb0;margin:12px 0}
+.box textarea{background:#fff;border:0;padding:4px 0;font-family:inherit;min-height:120px}
+.meta{display:flex;justify-content:space-between;align-items:center;color:#999;font-size:12px;border-top:1px solid #eee;padding-top:10px}
+.regen{background:#fff;border:1px solid #9fd8dc;color:#087f87;border-radius:20px;padding:7px 14px;font-weight:600;font-size:13px}
+.teal{display:block;width:100%;text-align:center;background:#00adb5;color:#fff;border:0;border-radius:30px;padding:15px;font-weight:700;margin-top:20px;font-size:16px}
+.steps{background:#e6fafb;border:1px solid #a8e2e6;border-radius:14px;padding:14px 16px;margin-top:14px;font-size:13px;line-height:1.7}
+.steps ol{padding-left:18px}
+.thanks{min-height:100%;background:#f5f4f9;display:grid;place-items:center;padding:20px}
+.thanks .card{text-align:center;padding:42px 28px}
+.thanks p{color:#666;line-height:1.6;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="ribbon">Prototype demo · no data is sent or saved <button id="restart">Restart</button></div>
+<div class="phone">
+  <div class="status"><span>9:41</span><i class="island"></i><span>▮▮▮ ⌁</span></div>
+  <div id="screen"></div>
+</div>
+
+<script>
+// Swap this for the live branch's "write a review" link when going live.
+const REVIEW_URL = "https://search.google.com/local/writereview?placeid=ChIJBRFG2ytdUjoR_Uk-qQN7a8Q";
+
+const screen = document.getElementById("screen");
+const $ = s => screen.querySelector(s);
+let data, timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function show(html){
+  timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = [];
+  document.querySelectorAll(".toast").forEach(t => t.remove());
+  screen.innerHTML = html; screen.scrollTop = 0;
+}
+const head = t => `<header><div class="logo">InCred <span>finance</span></div><div class="sub">${t}</div></header>`;
+const field = (id, label, control, req = true) =>
+  `<div class="f" data-f="${id}"><label for="${id}">${label}${req ? ' <span class="req">*</span>' : ''}</label>${control}<div class="err"></div></div>`;
+const select = (id, first, opts) =>
+  `<select id="${id}"><option value="">${first}</option>${opts.map(o => `<option>${o}</option>`).join("")}</select>`;
+function setError(id, msg){
+  const f = $(`[data-f="${id}"]`);
+  f.classList.toggle("bad", !!msg); f.querySelector(".err").textContent = msg || "";
+}
+
+/* 1. Service form */
+function formScreen(){
+  data = {};
+  show(head("CUSTOMER SERVICE FORM") + `<form class="card" novalidate>
+    <p class="intro">We value your relationship with InCred. Please fill in the details below so we can serve you better.</p>
+    <h3>Language</h3>${field("lang", "Choose your preferred language", '<select id="lang"><option>English</option></select>')}
+    <h3>Customer Type</h3>
+    <div class="f" data-f="type"><label>Are you an existing or a new customer? <span class="req">*</span></label>
+      <div class="pills"><button type="button" class="pill" data-type="Existing">Existing</button><button type="button" class="pill" data-type="New">New</button></div><div class="err"></div></div>
+    <div id="more"></div></form>
+    <div class="foot">InCred Finance · Customer Service · Branch Visit Form</div>`);
+  screen.querySelectorAll("[data-type]").forEach(b => b.onclick = () => {
+    if (data.type === b.dataset.type) return;
+    data.type = b.dataset.type;
+    screen.querySelectorAll("[data-type]").forEach(x => x.classList.toggle("on", x === b));
+    setError("type", ""); details();
+  });
+  $("form").onsubmit = e => { e.preventDefault(); submitForm(); };
+}
+
+function details(){
+  const keep = {};
+  ["name","mobile","email"].forEach(id => keep[id] = $("#" + id)?.value || "");
+  const personal = `<h3>Personal Details</h3>
+    ${field("name", "Full Name", '<input id="name" placeholder="Amit Kumar" maxlength="60" autocomplete="off">')}
+    <div class="row">${field("mobile", "Mobile Number", '<input id="mobile" inputmode="numeric" placeholder="87398 17874" maxlength="11" autocomplete="off">')}
+    ${field("email", "Email Address", '<input id="email" type="email" placeholder="name@gmail.com" autocomplete="off">', false)}</div>`;
+  const loan = `<h3>Loan Details</h3><div class="row">
+    ${field("loanType", "Loan Type", select("loanType", "Select loan type", ["Personal Loan","Home Loan","Business Loan","Gold Loan","Two-Wheeler Loan","Education Loan"]))}
+    ${field("loanNo", "Loan Number", '<input id="loanNo" placeholder="CXAI18924-2574300" maxlength="25" autocomplete="off">')}</div>`;
+  const purposes = data.type === "Existing" ? ["Query","Request","Complaint"]
+    : ["New Loan Application","Loan Enquiry","Documentation Assistance","Other"];
+  const purpose = field("purpose", "Purpose of Visit", select("purpose", "Select purpose", purposes));
+  $("#more").innerHTML = personal
+    + (data.type === "Existing" ? loan + "<h3>Query Details</h3>" + purpose : "<h3>Purpose of Visit</h3>" + purpose + loan)
+    + field("notes", "Additional Details (Optional)", '<textarea id="notes" placeholder="Describe your query or concern..." maxlength="500"></textarea>', false)
+    + '<button class="btn">Submit Query →</button>';
+  Object.entries(keep).forEach(([id, v]) => $("#" + id).value = v);
+  $("#mobile").oninput = e => {
+    const d = e.target.value.replace(/\D/g, "").slice(0, 10);
+    e.target.value = d.length > 5 ? d.slice(0,5) + " " + d.slice(5) : d;
+  };
+  $("#loanNo").oninput = e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "");
+  screen.querySelectorAll("#more input,#more select").forEach(el => el.addEventListener("input", () => setError(el.id, "")));
+}
+
+function submitForm(){
+  if (!data.type) return setError("type", "Please select a customer type");
+  const v = id => $("#" + id).value.trim();
+  const mobile = v("mobile").replace(/\s/g, "");
+  const errors = {
+    name: !v("name") ? "Full name is required" : !/^[\p{L}\p{M} .'-]{2,}$/u.test(v("name")) ? "Enter a valid name" : "",
+    mobile: !mobile ? "Mobile number is required" : !/^[6-9]\d{9}$/.test(mobile) ? "Enter a valid 10-digit mobile number" : "",
+    email: v("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("email")) ? "Enter a valid email address" : "",
+    loanType: v("loanType") ? "" : "Please select a loan type",
+    loanNo: !v("loanNo") ? "Loan number is required" : v("loanNo").length < 6 ? "Enter a valid loan number" : "",
+    purpose: v("purpose") ? "" : "Please select a purpose"
+  };
+  Object.entries(errors).forEach(([id, m]) => setError(id, m));
+  const first = screen.querySelector(".bad");
+  if (first) return first.scrollIntoView({behavior:"smooth", block:"center"});
+  Object.assign(data, {name: v("name"), mobile, ref: "ICW" + Math.floor(10000000 + Math.random() * 90000000)});
+  otpScreen();
+}
+
+/* 2. OTP */
+function otpScreen(){
+  let code, left, tick;
+  show(head("VERIFY MOBILE NUMBER") + `<div class="card center">
+    <h2 style="font-size:19px">Enter OTP</h2>
+    <p class="intro" style="margin-top:8px">We have sent a 6-digit code to<br><b>+91 ${data.mobile.slice(0,5)} ${data.mobile.slice(5)}</b></p>
+    <div data-f="otp"><div class="otp">${'<input inputmode="numeric" maxlength="1" aria-label="OTP digit">'.repeat(6)}</div><div class="err"></div></div>
+    <button class="btn" id="verify" style="margin-top:18px">Verify OTP →</button>
+    <p class="intro" id="count" style="margin-top:18px"></p>
+    <button class="resend" id="resend" hidden><span class="spin">↻</span> Resend OTP</button></div>`);
+  const boxes = [...screen.querySelectorAll(".otp input")];
+  const fill = (from, text) => {
+    const d = text.replace(/\D/g, "");
+    d.split("").slice(0, 6 - from).forEach((c, i) => boxes[from + i].value = c);
+    if (d) boxes[Math.min(from + d.length, 5)].focus();
+  };
+  boxes.forEach((b, i) => {
+    b.oninput = () => { const t = b.value; b.value = ""; setError("otp", ""); fill(i, t); };
+    b.onpaste = e => { e.preventDefault(); fill(i, e.clipboardData.getData("text")); };
+    b.onkeydown = e => {
+      if (e.key === "Backspace" && !b.value && i) boxes[i-1].focus();
+      if (e.key === "Enter") $("#verify").click();
+    };
+  });
+  function send(){
+    code = String(Math.floor(100000 + Math.random() * 900000));
+    boxes.forEach(b => b.value = ""); setError("otp", "");
+    left = 60; $("#resend").hidden = true;
+    const paint = () => $("#count").innerHTML = left ? `Resend OTP in <b>00:${String(left).padStart(2,"0")}</b>` : "Didn't receive the OTP?";
+    paint(); clearInterval(tick);
+    tick = setInterval(() => { left--; paint(); if (!left){ clearInterval(tick); $("#resend").hidden = false; } }, 1000);
+    timers.push(tick);
+    later(() => {
+      document.querySelectorAll(".toast").forEach(t => t.remove());
+      const t = document.createElement("div");
+      t.className = "toast";
+      t.innerHTML = `<small><b>MESSAGES · Demo SMS</b><span>now</span></small><b>${code}</b> is your OTP for InCred service request. Valid for this request only. Do not share it with anyone.`;
+      t.onclick = () => t.remove();
+      document.querySelector(".phone").appendChild(t);
+      later(() => t.remove(), 9000);
+    }, 700);
+  }
+  $("#resend").onclick = () => {
+    const icon = $(".spin"); icon.classList.remove("go"); void icon.offsetWidth; icon.classList.add("go");
+    $("#resend").disabled = true;
+    later(() => { $("#resend").disabled = false; send(); }, 800);
+  };
+  $("#verify").onclick = () => {
+    const typed = boxes.map(b => b.value).join("");
+    if (typed.length < 6) return setError("otp", "Please enter the 6-digit OTP");
+    if (typed !== code) return setError("otp", "Incorrect OTP. Please try again");
+    smsScreen();
+  };
+  send();
+}
+
+/* 3. SMS inbox */
+function smsScreen(){
+  const first = esc(data.name.split(" ")[0]);
+  show(`<div class="msgs"><div class="mhead"><div class="avatar">👤</div>VM-INCRED</div>
+    <div class="day">Text Message · Today</div>
+    <div class="bubble">Dear ${first}, your InCred service request <b>${data.ref}</b> has been successfully resolved. Thank you for choosing InCred Finance.</div>
+    <div class="bubble">How was your experience? Please take 30 seconds to rate us:<br><a href="#" id="link">https://incred.demo/csat/${data.ref}</a><br>- InCred Finance</div></div>`);
+  $("#link").onclick = e => { e.preventDefault(); csatScreen(); };
+}
+
+/* 4. CSAT */
+function csatScreen(){
+  data.stars = 0;
+  show(head("CUSTOMER SATISFACTION SURVEY") + `<div class="card center">
+    <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+    <h2 style="font-size:19px">How was your experience?</h2>
+    <p class="intro" style="margin-top:6px">Regarding service request ${data.ref}</p>
+    <div data-f="stars"><div class="stars">${[1,2,3,4,5].map(n => `<button data-s="${n}" aria-label="${n} star">★</button>`).join("")}</div><div class="err" style="margin:-16px 0 14px"></div></div>
+    <div style="text-align:left">${field("more", "Tell us more (optional)", '<textarea id="more" placeholder="What went well, or what could we improve?" maxlength="500"></textarea>', false)}</div>
+    <button class="btn" id="send">Submit Feedback →</button></div>
+    <div class="foot">InCred Finance · Customer Satisfaction Survey</div>`);
+  const stars = [...screen.querySelectorAll("[data-s]")];
+  stars.forEach(s => s.onclick = () => {
+    data.stars = +s.dataset.s; setError("stars", "");
+    stars.forEach(x => x.classList.toggle("on", +x.dataset.s <= data.stars));
+  });
+  $("#send").onclick = () => {
+    if (!data.stars) return setError("stars", "Please select a star rating");
+    data.comment = $("#more").value.trim();
+    data.stars >= 3 ? reviewScreen() : lowScreen();
+  };
+}
+
+const biz = `<div class="biz"><div class="badge">InCred</div><div><b>InCred Finance</b><div>InCred Finance - Customer Service</div></div></div>
+  <p class="lead">👋 Your experience matters to us. Please tell us how we did.</p>`;
+
+function chips(list, picked, changed){
+  const wrap = $(".chips");
+  wrap.innerHTML = list.map(c => `<button class="chip">${c}</button>`).join("");
+  [...wrap.children].forEach((b, i) => b.onclick = () => {
+    const c = list[i];
+    picked.has(c) ? picked.delete(c) : picked.add(c);
+    b.classList.toggle("on", picked.has(c)); changed();
+  });
+}
+
+/* 5a. 3–5 stars: review builder */
+const PHRASES = {
+  "Quick Loan Approval": ["my loan was approved quickly", "the approval did not take long"],
+  "Fast Disbursal": ["the disbursal was fast", "I received the funds promptly"],
+  "Minimal Documentation": ["the paperwork was minimal", "only a few documents were needed"],
+  "Easy Application Process": ["applying was simple", "the application process was easy to follow"],
+  "Transparent Charges": ["the charges were explained clearly", "there was good clarity on fees"],
+  "Competitive Interest Rates": ["the interest rate was competitive", "I was happy with the rate offered"],
+  "Flexible Repayment Options": ["the repayment options were flexible", "I could choose a repayment plan that suited me"],
+  "Courteous & Helpful Staff": ["the staff were courteous and helpful", "the team was polite and ready to help"],
+  "Knowledgeable Loan Guidance": ["I got well-informed guidance on my loan", "the team explained the loan details well"],
+  "Quick Query Resolution": ["my query was resolved quickly", "my concern was sorted out without delay"],
+  "Documentation Assistance": ["I got useful help with my documents", "the team guided me through the documentation"],
+  "EMI & Payment Support": ["EMI and payment support was helpful", "my payment questions were handled well"],
+  "Online & App Services": ["the online services were convenient", "managing things online was easy"],
+  "Clean & Comfortable Branch": ["the branch was clean and comfortable", "the branch had a pleasant setting"],
+  "Speed & Efficiency": ["the service was quick and efficient", "everything moved smoothly"],
+  "Overall Satisfaction": ["I am satisfied with the overall service", "the overall experience worked well for me"]
+};
+const OPEN = {
+  5: ["Excellent experience with InCred Finance.", "Really happy with InCred Finance.", "Great service from InCred Finance."],
+  4: ["Good experience with InCred Finance.", "I had a good visit with InCred Finance.", "Nice service from InCred Finance."],
+  3: ["My experience with InCred Finance was decent.", "An okay experience with InCred Finance.", "InCred Finance was fairly good."]
+};
+const CLOSE = {
+  5: ["Highly recommended.", "Thank you, team!", "I would happily recommend them."],
+  4: ["Would recommend.", "Thanks to the team.", "Overall a positive experience."],
+  3: ["There is some room to improve.", "Hoping it gets even better.", "A few things could be better."]
+};
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const cap = s => s[0].toUpperCase() + s.slice(1);
+function draft(picked, previous){
+  let text;
+  for (let i = 0; i < 20; i++){
+    const parts = [...picked].sort(() => Math.random() - .5).map(c => pick(PHRASES[c]));
+    const body = [];
+    while (parts.length) body.push(cap(parts.splice(0, 2).join(" and ")) + ".");
+    text = [pick(OPEN[data.stars]), ...body, pick(CLOSE[data.stars])].join(" ");
+    if (text !== previous) break;
+  }
+  return text;
+}
+function reviewScreen(){
+  const picked = new Set();
+  show(`<div class="rv">${biz}<b>✨ What would you like to highlight?</b>
+    <p class="intro" style="font-size:13px">Tap what stood out — we'll build your review around it.</p><div class="chips"></div>
+    <div class="box"><div class="boxhead"><span>✎ Your review</span><span class="ai">✦ AI assist</span></div>
+      <div class="note">✦ We drafted a review for you — feel free to edit it or reselect your highlights.</div>
+      <textarea id="review" aria-label="Your review"></textarea>
+      <div style="text-align:right;margin-bottom:8px"><button class="regen" id="regen"><span class="spin">↻</span> Regenerate</button></div>
+      <div class="meta"><span>You can edit this before posting</span><span id="len"></span></div></div>
+    <a class="teal" id="post" style="text-decoration:none" href="${REVIEW_URL}" target="_blank" rel="noopener">⧉ Copy &amp; Post to Google</a>
+    <div class="steps"><b>ⓘ After tapping above, just two quick steps on Google:</b><ol><li>Tap the review box and <b>paste</b> your review.</li><li>Tap <b>Post</b> to publish it.</li></ol></div>
+    <p class="foot" style="padding:14px 0 0">Takes just a few seconds</p></div>`);
+  const box = $("#review");
+  const count = () => $("#len").textContent = box.value.length + " chars";
+  const generate = () => { box.value = draft(picked, box.value); count(); };
+  box.oninput = count;
+  chips(Object.keys(PHRASES), picked, generate);
+  $("#regen").onclick = () => {
+    const icon = $(".spin"); icon.classList.remove("go"); void icon.offsetWidth; icon.classList.add("go");
+    generate();
+  };
+  // The link opens Google by itself; this only copies the text on the way.
+  $("#post").onclick = () => {
+    const fallback = () => { box.select(); document.execCommand("copy"); };
+    navigator.clipboard ? navigator.clipboard.writeText(box.value).catch(fallback) : fallback();
+    $("#post").textContent = "✓ Copied — paste it on Google";
+  };
+  generate();
+}
+
+/* 5b. 1–2 stars: private feedback */
+function lowScreen(){
+  const picked = new Set();
+  show(`<div class="rv">${biz}<b>What went wrong?</b>
+    <p class="intro" style="font-size:13px">Tap everything that applies — this goes to the InCred team.</p><div class="chips"></div>
+    <div class="box" data-f="fb"><div class="boxhead"><span>✎ Your feedback</span></div>
+      <textarea id="fb" aria-label="Your feedback" placeholder="Tell us what happened and how we can improve" maxlength="500">${esc(data.comment)}</textarea><div class="err"></div></div>
+    <button class="teal" id="send">Submit Feedback</button></div>`);
+  chips(["Loan Approval Delay","Disbursal Delay","Too Much Documentation","Charges Not Clear","Interest Rate Concern","EMI / Auto-debit Issue","Statement / NOC Delay","Foreclosure / Part-payment Issue","Staff Behaviour","Long Waiting Time","Query Not Resolved","Poor Follow-up","App / Website Issue","Branch Experience"],
+    picked, () => setError("fb", ""));
+  $("#fb").oninput = () => setError("fb", "");
+  $("#send").onclick = () => {
+    if (!picked.size && !$("#fb").value.trim()) return setError("fb", "Select at least one option or write your feedback");
+    thankScreen();
+  };
+}
+
+/* 6. Thank you */
+function thankScreen(){
+  show(`<div class="thanks"><div class="card"><div style="font-size:52px">🙏</div><h2 style="margin-top:12px">Thank you for your feedback!</h2>
+    <p>The team at InCred Finance will look into this and work on making your next visit better.</p></div></div>`);
+}
+
+document.getElementById("restart").onclick = formScreen;
+formScreen();
+</script>
+</body>
+</html>
